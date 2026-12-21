@@ -15,6 +15,31 @@
 -->
 </head>
 <body class="scan">
+
+<!-- soft lock: covers the vault unless you arrived with the keycard -->
+<div id="lock">
+  <p class="pi">π</p>
+  <h1>:: VAULT SEALED ::</h1>
+  <p class="lk">This door answers to a keycard, operator. You haven't presented one.</p>
+  <p class="lk">Recover the keycard from the <b>access node</b> and bring it here —
+     or present it now if you already have it:</p>
+  <p style="margin-top:14px">
+    <input id="lockKey" class="ti" type="text" placeholder="keycard" autocomplete="off" spellcheck="false">
+    <button id="lockBtn" class="tb">PRESENT KEYCARD</button>
+  </p>
+  <p id="lockMsg" class="msg"></p>
+  <p style="margin-top:18px"><a href="backdoor.html">« go back to the access node</a></p>
+</div>
+<script>
+  // Decide lock state before the vault paints. Fail closed (locked) if
+  // sessionStorage is unavailable — the keycard box on the lock still lets you in.
+  (function(){
+    var locked = true;
+    try { locked = sessionStorage.getItem("praetorian_keycard") !== "ok"; } catch(e){}
+    if (locked) { document.getElementById("lock").classList.add("show"); }
+  })();
+</script>
+
 <div class="term">
 
   <p class="pi">π</p>
@@ -80,6 +105,8 @@
   // SHA-256 of the normalized flag (uppercased + trimmed). The plaintext
   // flag is NOT stored here — only its hash — so it can't be read from source.
   var ANSWER_HASH = "6fbd17e261650088a2172b43989f3c6956b38224451ec034c6014f3f2077238e";
+  // same keycard as the access node, so the lock screen can let you in too
+  var KEYCARD_HASH = "201c409be67d622423ef1dd5e404301b999a50f388c07e6998b18aded828cca5";
 
   async function sha256(str){
     var buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
@@ -87,6 +114,26 @@
       return b.toString(16).padStart(2,"0");
     }).join("");
   }
+
+  // ---------- vault lock screen ----------
+  async function presentKeycard(){
+    var raw = document.getElementById("lockKey").value.trim();
+    if(!raw){ return; }
+    var lm = document.getElementById("lockMsg");
+    var h = await sha256(raw.toUpperCase().replace(/\s+/g,""));
+    if(h === KEYCARD_HASH){
+      try { sessionStorage.setItem("praetorian_keycard", "ok"); } catch(e){}
+      document.getElementById("lock").classList.remove("show");
+      document.getElementById("flagInput").focus();
+    } else {
+      lm.className = "msg err";
+      lm.textContent = "KEYCARD REJECTED — recover it from the access node.";
+    }
+  }
+  document.getElementById("lockBtn").addEventListener("click", presentKeycard);
+  document.getElementById("lockKey").addEventListener("keydown", function(e){
+    if(e.key === "Enter"){ presentKeycard(); }
+  });
 
   var input = document.getElementById("flagInput");
   var msg = document.getElementById("flagMsg");

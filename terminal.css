@@ -48,6 +48,17 @@ a.back{ color:#7fe0ff; }
 .unlock a{ color:#ffd23f; font-size:26px; text-decoration:none; }
 .unlock a:hover{ text-shadow:0 0 10px #ffd23f; }
 
+/* ---- vault lock screen (soft gate) ---- */
+#lock{
+  display:none; position:fixed; inset:0; background:#000; z-index:900;
+  color:#ff5a5a; padding:8vh 6vw; overflow:auto;
+}
+#lock.show{ display:block; }
+#lock h1{ color:#ff5a5a; letter-spacing:4px; font-size:clamp(30px,7vw,58px);
+  text-shadow:0 0 16px #700; margin:0 0 14px; }
+#lock .lk{ color:#ffd23f; font-size:clamp(18px,2.6vw,24px); max-width:620px; }
+#lock a{ color:#7fe0ff; }
+
 /* ---- "you're in" takeover ---- */
 #win{
   display:none; position:fixed; inset:0; background:#000; z-index:999;
