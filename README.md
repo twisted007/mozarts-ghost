@@ -10,7 +10,7 @@ solvable with free websites you can find by searching.
 
 ### ▶️ Play it live
 
-**https://twisted007.github.io/mozarts-ghost/**
+**https://ctf1.dc415.net/**
 
 ## ▶️ How to play
 
