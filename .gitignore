@@ -1,0 +1,8 @@
+# keep the answer key OFF the public repo
+SOLUTION.md
+
+# the original movie reference screenshot (not needed to run the CTF)
+mozart_ghost.jpg
+
+# junk
+.DS_Store

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mozart's Ghost :: Official Home Page</title>
+
+<!--
+  ===========================================================
+   MOZART'S GHOST - OFFICIAL WEB SITE  (c) 1995
+  -----------------------------------------------------------
+   psssst... the band hid a little something in the CORNER.
+   look where nobody looks. the door is smaller than you think.
+  ===========================================================
+-->
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=UnifrakturCook:wght@700&family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="crt">
+<div class="stage">
+
+  <!-- ====== BIG CHEESY BAND LOGO ====== -->
+  <header class="banner">
+    <h1 class="logo"><span class="mozart">Mozart's</span><span class="ghost">GHOST</span></h1>
+    <div class="rocker">🎸💀🤘</div>
+    <div class="tagline"><span class="blink">★</span> The LOUDEST dead composer on the SUPERHIGHWAY <span class="blink">★</span></div>
+  </header>
+
+  <marquee class="marquee" scrollamount="6">
+    *** WELCOME TO THE OFFICIAL MOZART'S GHOST HOME PAGE ***  NEW ALBUM "REQUIEM FOR A MODEM" IN STORES NOW ***  SIGN OUR GUESTBOOK ***  BEST VIEWED IN NETSCAPE NAVIGATOR 2.0 ***
+  </marquee>
+
+  <nav class="nav">
+    <a href="#tour">TOUR DATES</a> |
+    <a href="#music">MUSIC</a> |
+    <a href="#merch">MERCH</a> |
+    <a href="#members" id="members-link">MEMBERS ONLY</a> |
+    <a href="#guestbook">GUESTBOOK</a>
+  </nav>
+
+  <main class="content">
+
+    <section id="tour" class="card">
+      <h2>🗓️ TOUR DATES '95</h2>
+      <ul class="tourlist">
+        <li>JUL 12 — Vienna, VA — The Catacombs <span class="sold">SOLD OUT</span></li>
+        <li>JUL 19 — Salzburg Room, SF — <span class="few">few tix left</span></li>
+        <li>AUG 02 — The Gatekeeper Club, Seattle</li>
+        <li>AUG 09 — <i>cancelled (ghost in the machine)</i></li>
+      </ul>
+    </section>
+
+    <section id="music" class="card">
+      <h2>💿 MUSIC</h2>
+      <p>Hear our hit single <b>"Symphony No. 404 (Not Found)"</b>!</p>
+      <p class="loading">► loading sample .... <span class="blink">▓▓▓░░░░░</span> 12% (approx 46 min remaining)</p>
+    </section>
+
+    <section id="merch" class="card">
+      <h2>👕 MERCH</h2>
+      <p>T-shirts! Posters! Floppy disks (signed)! Order by FAX.</p>
+    </section>
+
+    <section id="members" class="card">
+      <h2>🔒 MEMBERS ONLY</h2>
+      <p>This area is protected. Enter the fan club password:</p>
+      <form onsubmit="return fakeLogin(event)">
+        <input type="password" id="pw" placeholder="password">
+        <button type="submit">LOG IN</button>
+      </form>
+      <p id="pwmsg" class="pwmsg"></p>
+    </section>
+
+    <section id="guestbook" class="card">
+      <h2>📖 GUESTBOOK</h2>
+      <p>"best site on the whole internet!!!" — xXrockfan88Xx</p>
+      <p>"the skeleton SHREDS" — angela_b</p>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <div class="counter">You are visitor number <b>0000137</b></div>
+    <div class="construction">🚧 UNDER CONSTRUCTION 🚧</div>
+    <div class="copyright">© 1995 Mozart's Ghost. All rites reserved.</div>
+  </footer>
+
+</div><!-- /stage -->
+
+  <!-- ====== THE BACKDOOR ====== -->
+  <!-- Just like in The Net. It is right there in the corner. -->
+  <a href="backdoor.html" id="pi" title="&pi;" aria-label="hidden link">&pi;</a>
+
+</div><!-- /crt -->
+
+<script>
+function fakeLogin(e){
+  e.preventDefault();
+  document.getElementById('pwmsg').textContent =
+    "ACCESS DENIED. (psst — the real way in isn't through the front door.)";
+  return false;
+}
+</script>
+</body>
+</html>
