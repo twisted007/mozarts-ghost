@@ -26,6 +26,36 @@
   .prompt::before{ content:"> "; color:#7fe0ff; }
   .blink{ animation:blink 1s steps(2,start) infinite; }
   @keyframes blink{ to{ visibility:hidden; } }
+
+  /* ---- flag submission ---- */
+  .submit{ border-top:1px dashed #0a3; margin-top:22px; padding-top:16px; }
+  .submit h2{ color:#7fe0ff; font-size:24px; margin:0 0 8px; }
+  #flagInput{
+    font-family:"VT323",monospace; font-size:21px; background:#011;
+    color:#35e05a; border:2px solid #0a3; padding:6px 10px; width:min(100%,360px);
+  }
+  #flagBtn{
+    font-family:"VT323",monospace; font-size:21px; background:#000; color:#ffd23f;
+    border:2px solid #ffd23f; padding:6px 16px; cursor:pointer; margin-left:6px;
+  }
+  #flagBtn:hover{ background:#ffd23f; color:#000; }
+  #flagMsg{ min-height:26px; margin-top:8px; }
+  .err{ color:#ff5a5a; }
+
+  /* ---- "you're in" takeover ---- */
+  #win{
+    display:none; position:fixed; inset:0; background:#000; z-index:999;
+    color:#35e05a; padding:6vh 6vw; overflow:auto;
+    animation:flicker .12s linear 6;
+  }
+  #win.show{ display:block; }
+  @keyframes flicker{ 0%,100%{opacity:1} 50%{opacity:.4} }
+  #win h1{ color:#35e05a; font-size:clamp(34px,8vw,72px); letter-spacing:4px;
+    text-shadow:0 0 18px #0f0; margin:0 0 10px; }
+  #win pre{ color:#35e05a; font-size:clamp(9px,1.8vw,15px); line-height:1.05; margin:14px 0; }
+  #win .line{ font-size:clamp(18px,3vw,26px); }
+  #win .flagshow{ color:#ffd23f; }
+  #win a{ color:#7fe0ff; }
 </style>
 <!--
   Stage 2 of 3. Nicely done getting through the door.
@@ -51,9 +81,70 @@
   <p class="hint">► After that you'll meet a classic cipher. The message tells you where to find the key.
      Search: <b>"vigenere cipher decoder"</b>.</p>
 
+  <div class="submit">
+    <h2>:: SUBMIT FLAG ::</h2>
+    <p class="prompt">Cracked it? Enter the flag to breach the Gatekeeper.</p>
+    <input id="flagInput" type="text" placeholder="CTF{...}" autocomplete="off" spellcheck="false">
+    <button id="flagBtn">TRANSMIT</button>
+    <p id="flagMsg"></p>
+  </div>
+
   <p><span class="blink">_</span></p>
   <p><a class="back" href="index.html">« back to the band page</a></p>
 
 </div>
+
+<!-- the "you're in" takeover -->
+<div id="win">
+  <h1>&gt;&gt; YOU'RE IN. &lt;&lt;</h1>
+  <p class="line">GATEKEEPER BREACHED — PRAETORIAN ACCESS GRANTED</p>
+  <pre>
+   ____   ____ ____ _____ ____ ____    _    _   _ _____ _____ ____
+  / ___| / ___|  _ \_   _/ ___/ ___|  / \  | \ | |_   _| ____|  _ \
+ | |  _ | |  _| |_) || || |  | |  _  / _ \ |  \| | | | |  _| | | | |
+ | |_| || |_| |  _ < | || |__| |_| |/ ___ \| |\  | | | | |___| |_| |
+  \____(_)____|_| \_\|_| \____\____/_/   \_\_| \_| |_| |_____|____/
+  </pre>
+  <p class="line">Flag accepted: <span class="flagshow" id="winFlag"></span></p>
+  <p class="line">Welcome to the other side of the π, operator.</p>
+  <p class="line" style="margin-top:22px;">
+    <a href="index.html">« exit to the surface</a>
+  </p>
+</div>
+
+<script>
+(function(){
+  // SHA-256 of the normalized flag (uppercased + trimmed). The plaintext
+  // flag is NOT stored here — only its hash — so it can't be read from source.
+  var ANSWER_HASH = "6fbd17e261650088a2172b43989f3c6956b38224451ec034c6014f3f2077238e";
+
+  async function sha256(str){
+    var buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+    return Array.from(new Uint8Array(buf)).map(function(b){
+      return b.toString(16).padStart(2,"0");
+    }).join("");
+  }
+
+  var input = document.getElementById("flagInput");
+  var msg = document.getElementById("flagMsg");
+
+  async function check(){
+    var raw = input.value.trim();
+    if(!raw){ return; }
+    var norm = raw.toUpperCase().replace(/\s+/g,"");
+    var h = await sha256(norm);
+    if(h === ANSWER_HASH){
+      document.getElementById("winFlag").textContent = norm;
+      document.getElementById("win").classList.add("show");
+    } else {
+      msg.className = "err";
+      msg.textContent = "ACCESS DENIED — that's not the flag. Keep digging.";
+    }
+  }
+
+  document.getElementById("flagBtn").addEventListener("click", check);
+  input.addEventListener("keydown", function(e){ if(e.key === "Enter"){ check(); } });
+})();
+</script>
 </body>
 </html>
