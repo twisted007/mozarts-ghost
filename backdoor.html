@@ -4,108 +4,41 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="dark">
-<title>π :: PRAETORIAN BACKDOOR</title>
+<title>π :: PRAETORIAN ACCESS NODE</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
-<style>
-  html{ background:#000; }            /* opaque base so it never shows the browser canvas */
-  body{
-    margin:0; min-height:100vh; background:#000; color:#35e05a;
-    font-family:"VT323","Courier New",monospace; font-size:21px;
-    padding:28px 16px;
-  }
-  .term{ max-width:760px; margin:0 auto; }
-  /* keep an OPAQUE black base; the gradient is only the scanline overlay.
-     (using background-image, not the `background` shorthand, so it can't
-     wipe the black background-color and expose a white canvas in light mode) */
-  .scan{ background-color:#000; background-image:repeating-linear-gradient(to bottom,
-      rgba(0,0,0,0) 0 3px, rgba(0,0,0,.25) 3px 4px); }
-  h1{ color:#7fe0ff; letter-spacing:2px; }
-  .pi{ font-size:34px; color:#ffd23f; }
-  .blob{
-    word-break:break-all; background:#011; border:1px solid #0a3;
-    padding:14px; color:#9effb0; margin:14px 0; line-height:1.35;
-  }
-  .hint{ color:#ffd23f; }
-  a.back{ color:#7fe0ff; }
-  .prompt::before{ content:"> "; color:#7fe0ff; }
-  .blink{ animation:blink 1s steps(2,start) infinite; }
-  @keyframes blink{ to{ visibility:hidden; } }
-
-  /* ---- flag submission ---- */
-  .submit{ border-top:1px dashed #0a3; margin-top:22px; padding-top:16px; }
-  .submit h2{ color:#7fe0ff; font-size:24px; margin:0 0 8px; }
-  #flagInput{
-    font-family:"VT323",monospace; font-size:21px; background:#011;
-    color:#35e05a; border:2px solid #0a3; padding:6px 10px; width:min(100%,360px);
-  }
-  #flagBtn{
-    font-family:"VT323",monospace; font-size:21px; background:#000; color:#ffd23f;
-    border:2px solid #ffd23f; padding:6px 16px; cursor:pointer; margin-left:6px;
-  }
-  #flagBtn:hover{ background:#ffd23f; color:#000; }
-  #flagMsg{ min-height:26px; margin-top:8px; }
-  .err{ color:#ff5a5a; }
-
-  /* ---- "you're in" takeover ---- */
-  #win{
-    display:none; position:fixed; inset:0; background:#000; z-index:999;
-    color:#35e05a; padding:6vh 6vw; overflow:auto;
-    animation:flicker .12s linear 6;
-  }
-  #win.show{ display:block; }
-  @keyframes flicker{ 0%,100%{opacity:1} 50%{opacity:.4} }
-  #win h1{ color:#35e05a; font-size:clamp(34px,8vw,72px); letter-spacing:4px;
-    text-shadow:0 0 18px #0f0; margin:0 0 10px; }
-  #win pre{ color:#35e05a; font-size:clamp(9px,1.8vw,15px); line-height:1.05; margin:14px 0; }
-  #win .line{ font-size:clamp(18px,3vw,26px); }
-  #win .flagshow{ color:#ffd23f; }
-  #win a{ color:#7fe0ff; }
-  #win .pass{ border:1px dashed #0a3; padding:14px; margin:20px 0; max-width:560px; }
-  #win .pass label{ display:block; color:#7fe0ff; font-size:20px; margin-bottom:6px; }
-  #passHandle{
-    font-family:"VT323",monospace; font-size:21px; background:#011; color:#35e05a;
-    border:2px solid #0a3; padding:6px 10px; width:min(100%,300px);
-  }
-  #passBtn{
-    font-family:"VT323",monospace; font-size:21px; background:#000; color:#ffd23f;
-    border:2px solid #ffd23f; padding:6px 16px; cursor:pointer; margin-left:6px;
-  }
-  #passBtn:hover{ background:#ffd23f; color:#000; }
-  #passOut{ margin-top:12px; color:#9effb0; font-size:18px; }
-  #passOut b{ color:#ffd23f; }
-  #passOut a{ color:#35e05a; text-decoration:underline; }
-</style>
+<link rel="stylesheet" href="terminal.css">
 <!--
-  Stage 2 of 3. Nicely done getting through the door.
-  Below is a block of text. It is not encrypted - it is only ENCODED.
-  (base64). Decode it to read the Praetorians' message.
+  Stage 2 of 4. Nicely done getting through the door.
+  Below is a block of text. It is not encrypted - it is only ENCODED (base64).
+  Decode it to recover the KEYCARD, then type the keycard in to open the vault.
 -->
 </head>
 <body class="scan">
 <div class="term">
 
   <p class="pi">π</p>
-  <h1>:: PRAETORIAN BACKDOOR — ACCESS GRANTED ::</h1>
+  <h1>:: PRAETORIAN ACCESS NODE — GRANTED ::</h1>
 
   <p class="prompt">You clicked the symbol nobody else noticed.</p>
   <p class="prompt">Welcome inside the Gatekeeper network, operator.</p>
-  <p class="prompt">One encoded transmission was waiting in the buffer:</p>
+  <p class="prompt">An encoded transmission was waiting in the buffer:</p>
 
-  <div class="blob" id="blob">TmljZSB3b3JrLCBBbmdlbGEuIFlvdSBmb3VuZCB0aGUgcGkgLS0gdGhlIFByYWV0b3JpYW5zJyBiYWNrZG9vci4KVGhlaXIgbGFzdCBtZXNzYWdlIGlzIHNlYWxlZCB3aXRoIGEgVklHRU5FUkUgY2lwaGVyLgpUaGUgS0VZIGlzIHRoZSBuYW1lIG9mIHRoZSBzZWN1cml0eSBzb2Z0d2FyZSB0aGF0IGd1YXJkcyB0aGUgZ2F0ZSAoeW91IHNhdyBpdCBvbiB0aGUgbmV0d29yaykuCgpDSVBIRVJURVhUOiBJVFl7VFNfU1RUUkpfWkhYX0tLWElaSVZWRUt9</div>
+  <div class="blob" id="blob">T3BlcmF0b3IgLS0geW91IGNsZWFyZWQgdGhlIGZpcnN0IGRvb3IuClRoaXMgaXMgYSBQcmFldG9yaWFuIEFDQ0VTUyBOT0RFLiBUaGUgY2lwaGVyIHZhdWx0IGlzIG9uZSBtb3JlIGRvb3IgZG93bi4KVG8gb3BlbiBpdCB5b3UgbmVlZCB0aGUgS0VZQ0FSRC4KCktFWUNBUkQ6IFBSQUVUT1JJQU4KCkVudGVyIHRoZSBrZXljYXJkIG9uIHRoaXMgcGFnZSB0byB1bmxvY2sgdGhlIHZhdWx0Lg==</div>
 
-  <p class="hint">► It looks like gibberish, but those characters (A–Z, a–z, 0–9, +, /, ending in =)
-     are a dead giveaway. Try searching: <b>"decode base64 online"</b> and paste it in.</p>
+  <p class="hint">► It looks like gibberish, but those characters (A–Z, a–z, 0–9, +, /, ending in <b>=</b>)
+     are a dead giveaway. Search <b>"decode base64 online"</b> and paste it in.</p>
+  <p class="hint">► The decoded message hands you a <b>KEYCARD</b>. Type it in below to open the vault.</p>
 
-  <p class="hint">► After that you'll meet a classic cipher. The message tells you where to find the key.
-     Search: <b>"vigenere cipher decoder"</b>.</p>
-
-  <div class="submit">
-    <h2>:: SUBMIT FLAG ::</h2>
-    <p class="prompt">Cracked it? Enter the flag to breach the Gatekeeper.</p>
-    <input id="flagInput" type="text" placeholder="CTF{...}" autocomplete="off" spellcheck="false">
-    <button id="flagBtn">TRANSMIT</button>
-    <p id="flagMsg"></p>
+  <div class="panel">
+    <h2>:: INSERT KEYCARD ::</h2>
+    <p class="prompt">Recover the keycard from the transmission, then enter it:</p>
+    <input id="keyInput" class="ti" type="text" placeholder="keycard" autocomplete="off" spellcheck="false">
+    <button id="keyBtn" class="tb">UNLOCK</button>
+    <p id="keyMsg" class="msg"></p>
+    <p id="vaultLink" class="unlock" style="display:none">
+      <a href="vault.html">» ENTER THE VAULT »</a>
+    </p>
   </div>
 
   <p><span class="blink">_</span></p>
@@ -113,41 +46,11 @@
 
 </div>
 
-<!-- the "you're in" takeover -->
-<div id="win">
-  <h1>&gt;&gt; YOU'RE IN. &lt;&lt;</h1>
-  <p class="line">GATEKEEPER BREACHED — PRAETORIAN ACCESS GRANTED</p>
-  <pre>
-   ____   ____ ____ _____ ____ ____    _    _   _ _____ _____ ____
-  / ___| / ___|  _ \_   _/ ___/ ___|  / \  | \ | |_   _| ____|  _ \
- | |  _ | |  _| |_) || || |  | |  _  / _ \ |  \| | | | |  _| | | | |
- | |_| || |_| |  _ < | || |__| |_| |/ ___ \| |\  | | | | |___| |_| |
-  \____(_)____|_| \_\|_| \____\____/_/   \_\_| \_| |_| |_____|____/
-  </pre>
-  <p class="line">Flag accepted: <span class="flagshow" id="winFlag"></span></p>
-  <p class="line">Welcome to the other side of the π, operator.</p>
-
-  <div class="pass">
-    <label for="passHandle">Claim your access pass — enter your operator handle:</label>
-    <input id="passHandle" type="text" placeholder="e.g. angela_b" autocomplete="off" spellcheck="false" maxlength="32">
-    <button id="passBtn">GENERATE PASS</button>
-    <div id="passOut"></div>
-  </div>
-
-  <p class="line">
-    Keep your pass. <b class="flagshow">Report to your club handler</b> with it
-    to receive <b class="flagshow">Assignment #2</b>.
-  </p>
-  <p class="line" style="margin-top:22px;">
-    <a href="index.html">« exit to the surface</a>
-  </p>
-</div>
-
 <script>
 (function(){
-  // SHA-256 of the normalized flag (uppercased + trimmed). The plaintext
-  // flag is NOT stored here — only its hash — so it can't be read from source.
-  var ANSWER_HASH = "6fbd17e261650088a2172b43989f3c6956b38224451ec034c6014f3f2077238e";
+  // SHA-256 of the keycard (uppercased + trimmed). Only the hash lives here,
+  // so the keycard can't simply be read out of the page source.
+  var KEYCARD_HASH = "201c409be67d622423ef1dd5e404301b999a50f388c07e6998b18aded828cca5";
 
   async function sha256(str){
     var buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
@@ -156,95 +59,29 @@
     }).join("");
   }
 
-  var input = document.getElementById("flagInput");
-  var msg = document.getElementById("flagMsg");
+  var input = document.getElementById("keyInput");
+  var msg = document.getElementById("keyMsg");
 
-  var solvedFlag = "";
-
-  async function check(){
+  async function unlock(){
     var raw = input.value.trim();
     if(!raw){ return; }
     var norm = raw.toUpperCase().replace(/\s+/g,"");
     var h = await sha256(norm);
-    if(h === ANSWER_HASH){
-      solvedFlag = norm;
-      document.getElementById("winFlag").textContent = norm;
-      document.getElementById("win").classList.add("show");
+    if(h === KEYCARD_HASH){
+      msg.className = "msg ok";
+      msg.textContent = "KEYCARD ACCEPTED — vault unlocked.";
+      document.getElementById("vaultLink").style.display = "block";
+      // soft breadcrumb so the vault knows you came the right way
+      try { sessionStorage.setItem("praetorian_keycard", "ok"); } catch(e){}
     } else {
-      msg.className = "err";
-      msg.textContent = "ACCESS DENIED — that's not the flag. Keep digging.";
+      msg.className = "msg err";
+      msg.textContent = "KEYCARD REJECTED — that's not it. Re-read the transmission.";
+      document.getElementById("vaultLink").style.display = "none";
     }
   }
 
-  document.getElementById("flagBtn").addEventListener("click", check);
-  input.addEventListener("keydown", function(e){ if(e.key === "Enter"){ check(); } });
-
-  // ---------- downloadable access pass (walk-away trophy) ----------
-  // Clearance code = first 8 hex of SHA-256(HANDLE | FLAG). Unique per handle,
-  // so you can recompute and verify it against whatever handle they give you.
-  async function makePass(){
-    var out = document.getElementById("passOut");
-    var handleRaw = document.getElementById("passHandle").value.trim();
-    if(!handleRaw){
-      out.innerHTML = '<span style="color:#ff5a5a">Enter a handle first.</span>';
-      return;
-    }
-    var handle = handleRaw.slice(0,32);
-    var code = (await sha256(handle.toUpperCase() + "|" + solvedFlag)).slice(0,8).toUpperCase();
-    var issued = new Date().toLocaleString();
-
-    // render the pass to a canvas
-    var W = 940, H = 560, c = document.createElement("canvas");
-    c.width = W; c.height = H;
-    var x = c.getContext("2d");
-    x.fillStyle = "#000"; x.fillRect(0,0,W,H);
-    x.strokeStyle = "#35e05a"; x.lineWidth = 4; x.strokeRect(14,14,W-28,H-28);
-    x.strokeStyle = "#0a3"; x.lineWidth = 1; x.strokeRect(26,26,W-52,H-52);
-
-    x.fillStyle = "#35e05a";
-    x.font = "bold 150px Georgia, 'Times New Roman', serif";
-    x.fillText("\u03C0", W-180, 150);               // big pi, top-right
-
-    x.font = "bold 40px 'Courier New', monospace";
-    x.fillText("PRAETORIAN // ACCESS PASS", 50, 90);
-    x.fillStyle = "#7fe0ff";
-    x.font = "22px 'Courier New', monospace";
-    x.fillText("Mozart's Ghost \u2014 The Net CTF \u00B7 FRONT DOOR CLEARED", 50, 128);
-
-    x.strokeStyle = "#0a3"; x.beginPath(); x.moveTo(50,160); x.lineTo(W-50,160); x.stroke();
-
-    function row(label, val, y, valColor){
-      x.fillStyle = "#7fe0ff"; x.font = "22px 'Courier New', monospace";
-      x.fillText(label, 50, y);
-      x.fillStyle = valColor || "#35e05a"; x.font = "bold 28px 'Courier New', monospace";
-      x.fillText(val, 50, y+36);
-    }
-    row("OPERATOR",        handle,      220);
-    row("FLAG CAPTURED",   solvedFlag,  310, "#ffd23f");
-    row("CLEARANCE CODE",  code,        400, "#ffd23f");
-
-    x.fillStyle = "#7fe0ff"; x.font = "18px 'Courier New', monospace";
-    x.fillText("ISSUED: " + issued, 50, H-80);
-    x.fillStyle = "#9effb0"; x.font = "18px 'Courier New', monospace";
-    x.fillText("Report to your club handler with this pass for Assignment #2.", 50, H-48);
-
-    var url = c.toDataURL("image/png");
-    var safe = handle.replace(/[^a-zA-Z0-9_-]/g, "_") || "operator";
-    var fname = "praetorian-access-pass-" + safe + ".png";
-
-    // auto-download + leave a manual link
-    var a = document.createElement("a");
-    a.href = url; a.download = fname; a.click();
-
-    out.innerHTML =
-      'Pass issued. Clearance code: <b>' + code + '</b><br>' +
-      '<a href="' + url + '" download="' + fname + '">download your access pass again</a>';
-  }
-
-  document.getElementById("passBtn").addEventListener("click", makePass);
-  document.getElementById("passHandle").addEventListener("keydown", function(e){
-    if(e.key === "Enter"){ makePass(); }
-  });
+  document.getElementById("keyBtn").addEventListener("click", unlock);
+  input.addEventListener("keydown", function(e){ if(e.key === "Enter"){ unlock(); } });
 })();
 </script>
 </body>

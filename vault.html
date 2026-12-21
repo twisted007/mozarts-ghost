@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<title>π :: THE VAULT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="terminal.css">
+<!--
+  Stage 3 of 4. The vault. This one is actually ENCRYPTED, not just encoded.
+  A classic Vigenere cipher. The key is named in the text below. Decrypt it,
+  then submit the flag.
+-->
+</head>
+<body class="scan">
+<div class="term">
+
+  <p class="pi">π</p>
+  <h1>:: THE VAULT — PRAETORIAN CIPHER ARCHIVE ::</h1>
+
+  <p class="prompt">Keycard accepted. You're deeper than anyone was meant to go.</p>
+  <p class="prompt">One sealed record remains. This time it's truly encrypted:</p>
+
+  <div class="blob" id="cipher">CIPHERTEXT: ITY{TS_STTRJ_ZHX_KKXIZIVVEK}</div>
+
+  <p class="hint">► This is a classic <b>Vigenère cipher</b>. Search <b>"vigenere cipher decoder"</b>.</p>
+  <p class="hint">► You need the KEY. The Praetorians used the name of the security software
+     that <b>guards the gate</b> — you already saw it named on the band's tour poster.</p>
+
+  <div class="panel">
+    <h2>:: SUBMIT FLAG ::</h2>
+    <p class="prompt">Decrypted it? Enter the flag to breach the Gatekeeper.</p>
+    <input id="flagInput" class="ti" type="text" placeholder="CTF{...}" autocomplete="off" spellcheck="false">
+    <button id="flagBtn" class="tb">TRANSMIT</button>
+    <p id="flagMsg" class="msg"></p>
+  </div>
+
+  <p><span class="blink">_</span></p>
+  <p>
+    <a class="back" href="backdoor.html">« back to the access node</a> &nbsp;·&nbsp;
+    <a class="back" href="index.html">band page</a>
+  </p>
+
+</div>
+
+<!-- the "you're in" takeover -->
+<div id="win">
+  <h1>&gt;&gt; YOU'RE IN. &lt;&lt;</h1>
+  <p class="line">GATEKEEPER BREACHED — PRAETORIAN ACCESS GRANTED</p>
+  <pre>
+   ____   ____ ____ _____ ____ ____    _    _   _ _____ _____ ____
+  / ___| / ___|  _ \_   _/ ___/ ___|  / \  | \ | |_   _| ____|  _ \
+ | |  _ | |  _| |_) || || |  | |  _  / _ \ |  \| | | | |  _| | | | |
+ | |_| || |_| |  _ < | || |__| |_| |/ ___ \| |\  | | | | |___| |_| |
+  \____(_)____|_| \_\|_| \____\____/_/   \_\_| \_| |_| |_____|____/
+  </pre>
+  <p class="line">Flag accepted: <span class="flagshow" id="winFlag"></span></p>
+  <p class="line">Welcome to the other side of the π, operator.</p>
+
+  <div class="pass">
+    <label for="passHandle">Claim your access pass — enter your operator handle:</label>
+    <input id="passHandle" class="ti" type="text" placeholder="e.g. angela_b" autocomplete="off" spellcheck="false" maxlength="32">
+    <button id="passBtn" class="tb">GENERATE PASS</button>
+    <div id="passOut"></div>
+  </div>
+
+  <p class="line">
+    Keep your pass. <b class="flagshow">Report to your club handler</b> with it
+    to receive <b class="flagshow">Assignment #2</b>.
+  </p>
+  <p class="line" style="margin-top:22px;">
+    <a href="index.html">« exit to the surface</a>
+  </p>
+</div>
+
+<script>
+(function(){
+  // SHA-256 of the normalized flag (uppercased + trimmed). The plaintext
+  // flag is NOT stored here — only its hash — so it can't be read from source.
+  var ANSWER_HASH = "6fbd17e261650088a2172b43989f3c6956b38224451ec034c6014f3f2077238e";
+
+  async function sha256(str){
+    var buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+    return Array.from(new Uint8Array(buf)).map(function(b){
+      return b.toString(16).padStart(2,"0");
+    }).join("");
+  }
+
+  var input = document.getElementById("flagInput");
+  var msg = document.getElementById("flagMsg");
+  var solvedFlag = "";
+
+  async function check(){
+    var raw = input.value.trim();
+    if(!raw){ return; }
+    var norm = raw.toUpperCase().replace(/\s+/g,"");
+    var h = await sha256(norm);
+    if(h === ANSWER_HASH){
+      solvedFlag = norm;
+      document.getElementById("winFlag").textContent = norm;
+      document.getElementById("win").classList.add("show");
+    } else {
+      msg.className = "msg err";
+      msg.textContent = "ACCESS DENIED — that's not the flag. Keep digging.";
+    }
+  }
+
+  document.getElementById("flagBtn").addEventListener("click", check);
+  input.addEventListener("keydown", function(e){ if(e.key === "Enter"){ check(); } });
+
+  // ---------- downloadable access pass (walk-away trophy) ----------
+  // Clearance code = first 8 hex of SHA-256(HANDLE | FLAG). Unique per handle,
+  // so you can recompute and verify it against whatever handle they give you.
+  async function makePass(){
+    var out = document.getElementById("passOut");
+    var handleRaw = document.getElementById("passHandle").value.trim();
+    if(!handleRaw){
+      out.innerHTML = '<span style="color:#ff5a5a">Enter a handle first.</span>';
+      return;
+    }
+    var handle = handleRaw.slice(0,32);
+    var code = (await sha256(handle.toUpperCase() + "|" + solvedFlag)).slice(0,8).toUpperCase();
+    var issued = new Date().toLocaleString();
+
+    // render the pass to a canvas
+    var W = 940, H = 560, c = document.createElement("canvas");
+    c.width = W; c.height = H;
+    var x = c.getContext("2d");
+    x.fillStyle = "#000"; x.fillRect(0,0,W,H);
+    x.strokeStyle = "#35e05a"; x.lineWidth = 4; x.strokeRect(14,14,W-28,H-28);
+    x.strokeStyle = "#0a3"; x.lineWidth = 1; x.strokeRect(26,26,W-52,H-52);
+
+    x.fillStyle = "#35e05a";
+    x.font = "bold 150px Georgia, 'Times New Roman', serif";
+    x.fillText("\u03C0", W-180, 150);               // big pi, top-right
+
+    x.font = "bold 40px 'Courier New', monospace";
+    x.fillText("PRAETORIAN // ACCESS PASS", 50, 90);
+    x.fillStyle = "#7fe0ff";
+    x.font = "22px 'Courier New', monospace";
+    x.fillText("Mozart's Ghost \u2014 The Net CTF \u00B7 FRONT DOOR CLEARED", 50, 128);
+
+    x.strokeStyle = "#0a3"; x.beginPath(); x.moveTo(50,160); x.lineTo(W-50,160); x.stroke();
+
+    function row(label, val, y, valColor){
+      x.fillStyle = "#7fe0ff"; x.font = "22px 'Courier New', monospace";
+      x.fillText(label, 50, y);
+      x.fillStyle = valColor || "#35e05a"; x.font = "bold 28px 'Courier New', monospace";
+      x.fillText(val, 50, y+36);
+    }
+    row("OPERATOR",        handle,      220);
+    row("FLAG CAPTURED",   solvedFlag,  310, "#ffd23f");
+    row("CLEARANCE CODE",  code,        400, "#ffd23f");
+
+    x.fillStyle = "#7fe0ff"; x.font = "18px 'Courier New', monospace";
+    x.fillText("ISSUED: " + issued, 50, H-80);
+    x.fillStyle = "#9effb0"; x.font = "18px 'Courier New', monospace";
+    x.fillText("Report to your club handler with this pass for Assignment #2.", 50, H-48);
+
+    var url = c.toDataURL("image/png");
+    var safe = handle.replace(/[^a-zA-Z0-9_-]/g, "_") || "operator";
+    var fname = "praetorian-access-pass-" + safe + ".png";
+
+    // auto-download + leave a manual link
+    var a = document.createElement("a");
+    a.href = url; a.download = fname; a.click();
+
+    out.innerHTML =
+      'Pass issued. Clearance code: <b>' + code + '</b><br>' +
+      '<a href="' + url + '" download="' + fname + '">download your access pass again</a>';
+  }
+
+  document.getElementById("passBtn").addEventListener("click", makePass);
+  document.getElementById("passHandle").addEventListener("keydown", function(e){
+    if(e.key === "Enter"){ makePass(); }
+  });
+})();
+</script>
+</body>
+</html>

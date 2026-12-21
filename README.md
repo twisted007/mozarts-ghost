@@ -27,9 +27,11 @@ call).
 
 ## 🧠 What it teaches
 
-- Inspecting a page / reading HTML source for hidden links and comments
-- Recognizing and decoding **Base64**
-- Recognizing and solving a classic **Vigenère** cipher (with a hinted key)
+Three doors, each one skill:
+
+1. **Find the backdoor** — inspect the page / read HTML source for the hidden π link.
+2. **Decode Base64** — recover a *keycard* that unlocks the next page.
+3. **Solve a Vigenère cipher** — in the vault, with a hinted key, then submit the flag.
 
 ## 🌐 Hosting it (GitHub Pages)
 
@@ -46,9 +48,11 @@ Share that URL with your club and you're done.
 
 | File | Purpose |
 |------|---------|
-| `index.html`  | The Mozart's Ghost landing page (stage 1 lives here) |
-| `style.css`   | 1995 band-site styling (red curtain, CRT, blink tags) |
-| `backdoor.html` | The hidden page behind the π (stages 2–3) |
+| `index.html`    | The Mozart's Ghost landing page — stage 1 (hidden π) lives here |
+| `style.css`     | 1995 band-site styling (red curtain, CRT, blink tags) |
+| `backdoor.html` | Access node behind the π — stage 2 (Base64 → keycard gate) |
+| `vault.html`    | The vault — stage 3 (Vigenère) + flag submission + access pass |
+| `terminal.css`  | Shared dark-terminal styling for the backdoor + vault pages |
 
 > Organizer note: the full walkthrough/answer key is in `SOLUTION.md`, which is
 > **git-ignored** so it never gets pushed and never spoils the public repo.

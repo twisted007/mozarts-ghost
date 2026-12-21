@@ -6,3 +6,6 @@ mozart_ghost.jpg
 
 # junk
 .DS_Store
+
+# organizer-only clearance-code verifier
+verify-pass.sh
