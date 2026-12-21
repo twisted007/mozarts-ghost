@@ -56,6 +56,20 @@
   #win .line{ font-size:clamp(18px,3vw,26px); }
   #win .flagshow{ color:#ffd23f; }
   #win a{ color:#7fe0ff; }
+  #win .pass{ border:1px dashed #0a3; padding:14px; margin:20px 0; max-width:560px; }
+  #win .pass label{ display:block; color:#7fe0ff; font-size:20px; margin-bottom:6px; }
+  #passHandle{
+    font-family:"VT323",monospace; font-size:21px; background:#011; color:#35e05a;
+    border:2px solid #0a3; padding:6px 10px; width:min(100%,300px);
+  }
+  #passBtn{
+    font-family:"VT323",monospace; font-size:21px; background:#000; color:#ffd23f;
+    border:2px solid #ffd23f; padding:6px 16px; cursor:pointer; margin-left:6px;
+  }
+  #passBtn:hover{ background:#ffd23f; color:#000; }
+  #passOut{ margin-top:12px; color:#9effb0; font-size:18px; }
+  #passOut b{ color:#ffd23f; }
+  #passOut a{ color:#35e05a; text-decoration:underline; }
 </style>
 <!--
   Stage 2 of 3. Nicely done getting through the door.
@@ -107,6 +121,18 @@
   </pre>
   <p class="line">Flag accepted: <span class="flagshow" id="winFlag"></span></p>
   <p class="line">Welcome to the other side of the π, operator.</p>
+
+  <div class="pass">
+    <label for="passHandle">Claim your access pass — enter your operator handle:</label>
+    <input id="passHandle" type="text" placeholder="e.g. angela_b" autocomplete="off" spellcheck="false" maxlength="32">
+    <button id="passBtn">GENERATE PASS</button>
+    <div id="passOut"></div>
+  </div>
+
+  <p class="line">
+    Keep your pass. <b class="flagshow">Report to your club handler</b> with it
+    to receive <b class="flagshow">Assignment #2</b>.
+  </p>
   <p class="line" style="margin-top:22px;">
     <a href="index.html">« exit to the surface</a>
   </p>
@@ -128,12 +154,15 @@
   var input = document.getElementById("flagInput");
   var msg = document.getElementById("flagMsg");
 
+  var solvedFlag = "";
+
   async function check(){
     var raw = input.value.trim();
     if(!raw){ return; }
     var norm = raw.toUpperCase().replace(/\s+/g,"");
     var h = await sha256(norm);
     if(h === ANSWER_HASH){
+      solvedFlag = norm;
       document.getElementById("winFlag").textContent = norm;
       document.getElementById("win").classList.add("show");
     } else {
@@ -144,6 +173,73 @@
 
   document.getElementById("flagBtn").addEventListener("click", check);
   input.addEventListener("keydown", function(e){ if(e.key === "Enter"){ check(); } });
+
+  // ---------- downloadable access pass (walk-away trophy) ----------
+  // Clearance code = first 8 hex of SHA-256(HANDLE | FLAG). Unique per handle,
+  // so you can recompute and verify it against whatever handle they give you.
+  async function makePass(){
+    var out = document.getElementById("passOut");
+    var handleRaw = document.getElementById("passHandle").value.trim();
+    if(!handleRaw){
+      out.innerHTML = '<span style="color:#ff5a5a">Enter a handle first.</span>';
+      return;
+    }
+    var handle = handleRaw.slice(0,32);
+    var code = (await sha256(handle.toUpperCase() + "|" + solvedFlag)).slice(0,8).toUpperCase();
+    var issued = new Date().toLocaleString();
+
+    // render the pass to a canvas
+    var W = 940, H = 560, c = document.createElement("canvas");
+    c.width = W; c.height = H;
+    var x = c.getContext("2d");
+    x.fillStyle = "#000"; x.fillRect(0,0,W,H);
+    x.strokeStyle = "#35e05a"; x.lineWidth = 4; x.strokeRect(14,14,W-28,H-28);
+    x.strokeStyle = "#0a3"; x.lineWidth = 1; x.strokeRect(26,26,W-52,H-52);
+
+    x.fillStyle = "#35e05a";
+    x.font = "bold 150px Georgia, 'Times New Roman', serif";
+    x.fillText("\u03C0", W-180, 150);               // big pi, top-right
+
+    x.font = "bold 40px 'Courier New', monospace";
+    x.fillText("PRAETORIAN // ACCESS PASS", 50, 90);
+    x.fillStyle = "#7fe0ff";
+    x.font = "22px 'Courier New', monospace";
+    x.fillText("Mozart's Ghost \u2014 The Net CTF \u00B7 FRONT DOOR CLEARED", 50, 128);
+
+    x.strokeStyle = "#0a3"; x.beginPath(); x.moveTo(50,160); x.lineTo(W-50,160); x.stroke();
+
+    function row(label, val, y, valColor){
+      x.fillStyle = "#7fe0ff"; x.font = "22px 'Courier New', monospace";
+      x.fillText(label, 50, y);
+      x.fillStyle = valColor || "#35e05a"; x.font = "bold 28px 'Courier New', monospace";
+      x.fillText(val, 50, y+36);
+    }
+    row("OPERATOR",        handle,      220);
+    row("FLAG CAPTURED",   solvedFlag,  310, "#ffd23f");
+    row("CLEARANCE CODE",  code,        400, "#ffd23f");
+
+    x.fillStyle = "#7fe0ff"; x.font = "18px 'Courier New', monospace";
+    x.fillText("ISSUED: " + issued, 50, H-80);
+    x.fillStyle = "#9effb0"; x.font = "18px 'Courier New', monospace";
+    x.fillText("Report to your club handler with this pass for Assignment #2.", 50, H-48);
+
+    var url = c.toDataURL("image/png");
+    var safe = handle.replace(/[^a-zA-Z0-9_-]/g, "_") || "operator";
+    var fname = "praetorian-access-pass-" + safe + ".png";
+
+    // auto-download + leave a manual link
+    var a = document.createElement("a");
+    a.href = url; a.download = fname; a.click();
+
+    out.innerHTML =
+      'Pass issued. Clearance code: <b>' + code + '</b><br>' +
+      '<a href="' + url + '" download="' + fname + '">download your access pass again</a>';
+  }
+
+  document.getElementById("passBtn").addEventListener("click", makePass);
+  document.getElementById("passHandle").addEventListener("keydown", function(e){
+    if(e.key === "Enter"){ makePass(); }
+  });
 })();
 </script>
 </body>

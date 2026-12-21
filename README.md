@@ -8,6 +8,10 @@ moment and turns it into a short, googleable puzzle chain.
 **One flag. Three skills. ~10–15 minutes.** No tools to install — everything is
 solvable with free websites you can find by searching.
 
+### ▶️ Play it live
+
+**https://twisted007.github.io/mozarts-ghost/**
+
 ## ▶️ How to play
 
 1. Open the site (the live link, or `index.html` locally).
